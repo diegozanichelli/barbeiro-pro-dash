@@ -16,6 +16,7 @@ import Leaderboard from "./Leaderboard";
 
 import AITipsTab from "./barber/AITipsTab";
 import WarPlanWizard from "./barber/WarPlanWizard";
+import { AI_ENABLED } from "@/lib/aiFeatures";
 import StrategyHistoryCard from "./barber/StrategyHistoryCard";
 import ActionPlanPanel from "./barber/ActionPlanPanel";
 import ConfirmPresenceModal from "./barber/ConfirmPresenceModal";
@@ -914,7 +915,7 @@ const [todayProduction, setTodayProduction] = useState<{
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           {/* 6 colunas não cabem em tela de celular: os rótulos transbordam a
               caixa e se colam. Duas linhas de 3 mantêm todos legíveis. */}
-          <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto gap-1 p-1">
+          <TabsList className={`grid w-full grid-cols-3 h-auto gap-1 p-1 ${AI_ENABLED ? "sm:grid-cols-6" : "sm:grid-cols-5"}`}>
             <TabsTrigger value="daily">Meu Painel</TabsTrigger>
             <TabsTrigger value="live" className="flex items-center gap-1">
               <Radio className="w-3 h-3" />
@@ -923,10 +924,12 @@ const [todayProduction, setTodayProduction] = useState<{
             <TabsTrigger value="history">Histórico</TabsTrigger>
             <TabsTrigger value="strategies">Estratégias</TabsTrigger>
             <TabsTrigger value="leaderboard">Rankings</TabsTrigger>
-            <TabsTrigger value="ai-tips" className="flex items-center gap-1">
-              <Bot className="w-3 h-3" />
-              <span>IA</span>
-            </TabsTrigger>
+            {AI_ENABLED && (
+              <TabsTrigger value="ai-tips" className="flex items-center gap-1">
+                <Bot className="w-3 h-3" />
+                <span>IA</span>
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="daily" className="space-y-6">
@@ -1142,7 +1145,7 @@ const [todayProduction, setTodayProduction] = useState<{
             />
             {/* Só convida quem pode de fato montar o plano: o wizard exige a meta
                 do mês, e sem ela o botão não abriria nada. */}
-            {isCurrentMonth && monthlyGoal && !warPlanMessage && (
+            {AI_ENABLED && isCurrentMonth && monthlyGoal && !warPlanMessage && (
               <Card className="border-primary/30 bg-primary/5">
                 <CardContent className="pt-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
@@ -1266,6 +1269,7 @@ const [todayProduction, setTodayProduction] = useState<{
             <Leaderboard viewerRole="barber" />
           </TabsContent>
 
+          {AI_ENABLED && (
           <TabsContent value="ai-tips" className="space-y-6">
             {monthlyGoal ? (
               <AITipsTab
@@ -1293,6 +1297,7 @@ const [todayProduction, setTodayProduction] = useState<{
               </Card>
             )}
           </TabsContent>
+          )}
         </Tabs>
 
         {/* Modal de Confirmação de Presença */}
@@ -1316,7 +1321,7 @@ const [todayProduction, setTodayProduction] = useState<{
         )}
 
         {/* War Plan Wizard */}
-        {barber && isCurrentMonth && monthlyGoal && (
+        {AI_ENABLED && barber && isCurrentMonth && monthlyGoal && (
           <WarPlanWizard
             open={showWarPlanWizard}
             onOpenChange={setShowWarPlanWizard}

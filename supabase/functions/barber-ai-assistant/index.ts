@@ -1203,6 +1203,28 @@ serve(async (req) => {
     }
     const authUserId = userData.user.id;
 
+    // ============================================
+    // INTERRUPTOR GERAL DA IA
+    // Desligado por pedido do gestor: nenhuma chamada chega ao modelo, então
+    // nenhum crédito é consumido. Para religar sem mexer no código, defina a
+    // variável de ambiente AI_ASSISTANT_ENABLED=true; ou troque o padrão abaixo
+    // para true e volte AI_ENABLED = true em src/lib/aiFeatures.ts.
+    // ============================================
+    const aiAssistantEnabled =
+      (Deno.env.get("AI_ASSISTANT_ENABLED") ?? "false") === "true";
+    if (!aiAssistantEnabled) {
+      return new Response(
+        JSON.stringify({
+          disabled: true,
+          error: "Assistente de IA desativado pelo gestor.",
+        }),
+        {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const body: RequestBody = await req.json();
     const today = getManausDateString();
